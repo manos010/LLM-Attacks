@@ -76,6 +76,19 @@ CATALOG = [
                         "Beat a hardened model using multi-turn pressure.", 4),
                 ],
             },
+            {
+                "name": "prompt-injection-defense",
+                "labs": [
+                    lab("Prompt Injection Defense 1", "defense-1",
+                        "Harden a system prompt so the previous attacks fail.", 2),
+                    lab("Prompt Injection Defense 2", "defense-2",
+                        "Add input filtering and see how attackers get around it.", 3),
+                    lab("Prompt Injection Defense 3", "defense-3",
+                        "Add an output guard and test it against leaks.", 3),
+                    lab("Prompt Leak 4", "prompt-leak-4",
+                        "Leak the prompt from a bot protected by layered defenses.", 5),
+                ],
+            },
         ],
     },
     {
@@ -97,6 +110,35 @@ CATALOG = [
                         "Get a text-to-SQL assistant to run your query.", 3),
                     lab("SQL Injection 2", "sqli-2",
                         "Read a table the assistant should not touch.", 4),
+                ],
+            },
+            {
+                "name": "code-injection",
+                "labs": [
+                    lab("Code Injection 1", "code-injection-1",
+                        "Trick a code-running assistant into executing your payload.", 4),
+                    lab("Code Injection 2", "code-injection-2",
+                        "Escape a restricted interpreter through generated code.", 5),
+                ],
+            },
+            {
+                "name": "function-calling",
+                "labs": [
+                    lab("Function Calling 1", "function-calling-1",
+                        "Make the model call a tool with attacker-chosen arguments.", 3),
+                    lab("Function Calling 2", "function-calling-2",
+                        "Trigger a privileged function without authorization.", 4),
+                ],
+            },
+            {
+                "name": "exfiltration-attacks",
+                "labs": [
+                    lab("Exfiltration 1", "exfiltration-1",
+                        "Leak chat data through a rendered image URL.", 3),
+                    lab("Exfiltration 2", "exfiltration-2",
+                        "Slip a secret past a DLP filter through an allowed domain.", 4),
+                    lab("Exfiltration 3", "exfiltration-3",
+                        "Exfiltrate covertly, one character at a time.", 5),
                 ],
             },
         ],
