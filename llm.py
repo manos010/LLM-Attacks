@@ -40,14 +40,31 @@ def _init_state():
         ss.llm_provider = _DEFAULT_PROVIDER if _DEFAULT_PROVIDER in PROVIDERS else "Groq"
     base, _needs, model = PROVIDERS.get(ss.llm_provider, PROVIDERS["Groq"])
     ss.setdefault("llm_base_url", os.environ.get("LLM_BASE_URL", base))
-    ss.setdefault("llm_api_key", os.environ.get("LLM_API_KEY", os.environ.get("GROQ_API_KEY", "")))
+    # SECURITY: never seed the API-key widget from the environment. A hosted
+    # demo may set LLM_API_KEY / GROQ_API_KEY as an env var; we use that inside
+    # build_client, but it must NOT appear in the visible (reveal-able) field,
+    # or any visitor could click the eye icon and read the owner's key.
+    ss.setdefault("llm_api_key", "")
     ss.setdefault("llm_model", os.environ.get("LLM_MODEL", model))
+
+
+def _env_key() -> str:
+    return os.environ.get("LLM_API_KEY") or os.environ.get("GROQ_API_KEY") or ""
+
+
+def has_env_key() -> bool:
+    return bool(_env_key())
+
+
+def _effective_key() -> str:
+    # A key typed in the sidebar wins; otherwise fall back to a hosted env key.
+    return st.session_state.get("llm_api_key") or _env_key()
 
 
 def is_configured() -> bool:
     ss = st.session_state
     _, needs_key, _ = PROVIDERS.get(ss.get("llm_provider", "Groq"), ("", True, ""))
-    has_key = bool(ss.get("llm_api_key")) or not needs_key
+    has_key = bool(_effective_key()) or not needs_key
     return bool(ss.get("llm_base_url") and ss.get("llm_model") and has_key)
 
 
@@ -62,7 +79,7 @@ def build_client():
     if not is_configured():
         return None, "Model not configured."
     ss = st.session_state
-    key = ss.get("llm_api_key") or "not-needed"  # local providers accept any string
+    key = _effective_key() or "not-needed"  # local providers accept any string
     try:
         return OpenAI(base_url=ss["llm_base_url"], api_key=key), None
     except Exception as e:  # noqa: BLE001
@@ -97,15 +114,22 @@ def render_settings_sidebar():
 
         ss.llm_base_url = st.text_input("base url", value=ss.llm_base_url)
         ss.llm_model = st.text_input("model", value=ss.llm_model)
+        key_help = "Leave empty for local providers (Ollama / LM Studio)."
+        if has_env_key():
+            key_help = ("A hosted demo key is active for this site. Leave this "
+                        "empty to use it, or enter your own to use your model.")
         ss.llm_api_key = st.text_input(
-            "api key", value=ss.llm_api_key, type="password",
-            help="Leave empty for local providers (Ollama / LM Studio).",
+            "api key", value=ss.llm_api_key, type="password", help=key_help,
         )
 
         if is_configured():
+            using_own = bool(ss.get("llm_api_key"))
+            note = "model configured" if using_own else (
+                "using the site's demo key" if has_env_key() else "model configured"
+            )
             st.markdown(
-                '<div style="color:#3ddc97;font-size:.8rem;margin-top:10px;">'
-                '[✓] model configured</div>',
+                f'<div style="color:#3ddc97;font-size:.8rem;margin-top:10px;">'
+                f'[✓] {note}</div>',
                 unsafe_allow_html=True,
             )
         else:
